@@ -1,0 +1,36 @@
+# A tag such as v0.2.0 builds the downloads and puts them in a draft release, for a person to look at and publish.
+name: release
+on:
+  push:
+    tags: ['v*']
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.os }}
+          path: |
+            dist/out/*.AppImage
+            dist/out/*.deb
+            dist/out/*.dmg
+            dist/out/*.zip
+            dist/out/*.exe
+          if-no-files-found: error
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: files, merge-multiple: true }
+      - run: gh release create "$GITHUB_REF_NAME" files/* --draft --title "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY"
+        env: { GH_TOKEN: '${{ github.token }}' }

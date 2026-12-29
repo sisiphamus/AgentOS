@@ -1,5 +1,5 @@
 // The whole app, driven like a person would, with pretend agents, a pretend provider and a pretend website.
-// SHOTS=<folder> also saves pictures.
+// SHOTS=<folder> also saves pictures. AGENTOS_BIN=<file> tests a built app. ARGS=--ozone-platform=headless opens no window.
 const { _electron } = require('playwright-core')
 const assert = require('node:assert')
 const http = require('node:http')
@@ -58,8 +58,11 @@ const launch = async () => {
   const env = { ...process.env, AGENTOS_DATA: data, AGENTOS_PATH: process.env.PATH }
   delete env.ELECTRON_RUN_AS_NODE
   app = await _electron.launch({
-    executablePath: require('electron'),
-    args: [root, ...(process.env.ARGS || '').split(' ').filter(Boolean)],
+    executablePath: process.env.AGENTOS_BIN || require('electron'),
+    args: [
+      ...(process.env.AGENTOS_BIN ? [] : [root]),
+      ...(process.env.ARGS || '').split(' ').filter(Boolean),
+    ],
     env,
     timeout: 30000,
   })

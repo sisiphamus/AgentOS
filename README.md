@@ -2,7 +2,9 @@
 
 <p align="center"><b>Replace your browser. Replace every other app.<br>One agent view, any AI account.</b></p>
 
-<p align="center"><img src="docs/agentos.webp" alt="AgentOS: a talk with an agent on the left, the Wikipedia page it opened on the right, and Browser, Mail, Calendar, Music, Notes, Files and Terminal along the top" width="100%"></p>
+<p align="center"><img src="docs/demo.webp" alt="A request is typed to Claude. It asks before it opens arxiv.org, asks again before it clicks and types there, searches, reads the paper, and saves a summary that opens in Notes" width="100%"></p>
+
+<p align="center"><sub>A real run with Claude, filmed on Linux. The waiting is cut.</sub></p>
 
 Stop switching windows. Your agents are on the left, and your browser, mail, calendar, music, notes, files and terminal open on the right, all inside one window. If you let them, your agents can read, click and type in the web apps for you.
 
@@ -11,11 +13,10 @@ Stop switching windows. Your agents are on the left, and your browser, mail, cal
 You need [Node 22.12 or newer](https://nodejs.org) and git.
 
 ```sh
-git clone https://github.com/sisiphamus/AgentOS.git
-cd AgentOS
-npm install
-npm start
+npx github:sisiphamus/AgentOS
 ```
+
+The first start downloads Electron. There is no sign up, no server of ours and no tracking. To change the code, clone it, then `npm install` and `npm start`.
 
 ## Bring any AI account
 
@@ -32,14 +33,16 @@ Several agents can work at once, on the same account or on different ones.
 ## The apps
 
 - **Browser** with tabs, downloads and search. It keeps you signed in.
-- **Mail, Calendar and Music** start as Gmail, Google Calendar and YouTube Music. Signing in to Google has not been tried yet and may be blocked. Remove them and add the ones you use.
+- **Mail, Calendar and Music** start as Gmail, Google Calendar and YouTube Music. Google's sign in page lets AgentOS in as far as asking for your account. Nobody has signed all the way in yet, so it may still be blocked. Remove them and add the ones you use.
 - **Notes** are Markdown files in a folder you choose. An Obsidian vault works.
 - **Files and Terminal** are built in.
 - **Anything else with a website** becomes an app of its own: add its name and address in Settings.
 
 ## Let the agents use them
 
-Agents can't use the web apps until you turn that on in Settings. Once it is on, an agent asks before it reads a site, and asks again before it clicks or types there. AgentOS stops it from typing into password fields. That switch does not cover the files and commands on your computer, which each agent's own permissions control.
+Agents can't use the web apps until you turn that on in Settings. Once it is on, an agent asks before it reads a site, and asks again before it clicks or types there. If a page leads to another site, it asks about that one too. AgentOS stops it from typing into password fields.
+
+None of this covers the files and commands on your computer, which each agent's own permissions control. An agent runs as you. If you let it run any command without asking, it can reach whatever you can, including the files where AgentOS keeps you signed in.
 
 An agent that can click in your mail can send mail. A web page can also try to trick an agent with text written for it, so read each question before you say yes.
 
@@ -56,10 +59,13 @@ If something breaks, [open an issue](https://github.com/sisiphamus/AgentOS/issue
 ```sh
 npm test          # agents, accounts, files
 npm run test:app  # drives the real window
+npm run pack      # builds the downloads for your system
 ```
 
 ## How it works
 
 A small [Electron](https://www.electronjs.org) app in plain JavaScript with no build step. Agents that run on a subscription are programs of their own, and AgentOS talks to all of them over the Agent Client Protocol. For an API key it runs a small agent of its own. The web apps are real web pages, kept away from the part of AgentOS that can touch your computer.
+
+Good places to start reading: [`bridge.js`](src/main/bridge.js) is the tools an agent gets and when it must ask, [`page.js`](src/main/page.js) is what those tools do inside a page, and [`agents.js`](src/main/agents.js) runs the agents.
 
 MIT license.

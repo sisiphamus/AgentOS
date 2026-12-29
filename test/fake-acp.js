@@ -86,6 +86,23 @@ const on = {
       text((r.isError ? 'ERROR ' : 'GOT ') + r.content[0].text)
       return { stopReason: 'end_turn' }
     }
+    if (/own tool from (\w+)/.test(t)) {
+      const mcpServer = { name: 'agentos', source: /own tool from (\w+)/.exec(t)[1] }
+      const r = await call('session/request_permission', {
+        sessionId: sid,
+        toolCall: {
+          toolCallId: 't2',
+          title: 'agentos: click',
+          _meta: { claudeCode: { toolName: 'mcp__agentos__click', mcpServer } },
+        },
+        options: [
+          { optionId: 'y', name: 'Yes', kind: 'allow_once' },
+          { optionId: 'n', name: 'No', kind: 'reject_once' },
+        ],
+      })
+      text('Answer: ' + JSON.stringify(r.outcome))
+      return { stopReason: 'end_turn' }
+    }
     if (/permission/.test(t)) {
       up({
         sessionUpdate: 'tool_call',

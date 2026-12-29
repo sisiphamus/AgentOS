@@ -39,8 +39,13 @@ class Apps {
     this.next = 0
     this.tab = null
     const s = (this.session = session.fromPartition('persist:apps'))
-    // sites that sign you in refuse a browser that names itself Electron; this is the Chromium it really is
-    s.setUserAgent(s.getUserAgent().replace(/ (Electron|AgentOS|agentos-desktop)\/\S+/gi, ''))
+    // Some sites turn away anything that calls itself Electron, so pages see the Chromium it is built on. Google's
+    // sign-in is the other way round: it refuses a Chromium it does not know, and lets an honest Electron through.
+    const real = s.getUserAgent()
+    s.setUserAgent(real.replace(/ (Electron|AgentOS|agentos-desktop)\/\S+/gi, ''))
+    s.webRequest.onBeforeSendHeaders({ urls: ['https://accounts.google.com/*'] }, (q, go) =>
+      go({ requestHeaders: { ...q.requestHeaders, 'User-Agent': real } }),
+    )
     s.setPermissionCheckHandler(
       (_w, what, origin) =>
         ['fullscreen', 'clipboard-sanitized-write', 'pointerLock'].includes(what) ||

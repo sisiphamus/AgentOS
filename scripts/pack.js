@@ -17,6 +17,7 @@ const electronVersion = require('electron/package.json').version
 delete pkg.dependencies.electron
 delete pkg.devDependencies
 delete pkg.bin
+pkg.desktopName = 'agentos.desktop'
 pkg.author = { name: 'sisiphamus', email: 'sisiphamus@users.noreply.github.com' } // a .deb must name someone
 pkg.build = {
   appId: 'io.github.sisiphamus.agentos',
@@ -28,7 +29,12 @@ pkg.build = {
   npmRebuild: false, // it comes built for every system
   artifactName: 'AgentOS-${os}-${arch}.${ext}',
   icon: 'docs/icon.png',
-  linux: { target: ['AppImage', 'deb'], category: 'Development', executableName: 'agentos' },
+  linux: {
+    target: ['AppImage', 'deb'],
+    category: 'Development',
+    executableName: 'agentos',
+    syncDesktopName: true,
+  },
   mac: { target: ['dmg', 'zip'], category: 'public.app-category.developer-tools', identity: null },
   win: { target: ['nsis'] },
   publish: null,

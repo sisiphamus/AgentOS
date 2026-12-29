@@ -39,6 +39,28 @@ const titleOf = (t) => {
   const l = t.trim().split('\n')[0]
   return l.length > 60 ? l.slice(0, 57).replace(/\s+\S*$/, '') + '...' : l || 'Picture'
 }
+/**
+ * Is this a call to AgentOS's own tools (src/main/bridge.js)? They ask the user themselves, by site and in plain words,
+ * so the agent's own question about the same click is answered yes. Only the agent program can say where a tool came
+ * from: 'dynamic' is the server AgentOS handed it at the start, never one a folder or a page brought along.
+ */
+function isOurs(call) {
+  const { toolName = '', mcpServer } = call?._meta?.claudeCode || {}
+  return (
+    mcpServer?.name === 'agentos' && mcpServer.source === 'dynamic' && toolName.startsWith('mcp__agentos__')
+  )
+}
+/** What our own tools are called in the talk, whichever way an agent spells them. */
+const PLAIN = {
+  list_apps: 'Look at which apps are open',
+  open_page: 'Open a page',
+  read_app: 'Read the page',
+  click: 'Click',
+  type_text: 'Type',
+}
+const plain = (title) =>
+  PLAIN[/^(?:mcp__|mcp\.)?agentos(?:__|[:./]\s?)(\w+)$/.exec(title)?.[1]] ||
+  title.replace(/^`([^`]+)`$/, '$1')
 const KEEP = 20_000 // characters kept of one tool's output
 const IDLE = 30 * 60_000 // an agent nobody has talked to for this long is put away; its talk goes on where it was
 
@@ -247,6 +269,8 @@ class Agents {
           return null
         }
         if (method === 'session/request_permission') {
+          const once = this.apps.on() && isOurs(p.toolCall) && p.options.find((o) => o.kind === 'allow_once')
+          if (once) return { outcome: { outcome: 'selected', optionId: once.optionId } }
           const call = p.toolCall || {},
             seen = t.items.findLast((x) => x.who === 'tool' && x.id === call.toolCallId) || {} // some agents tell it once, before they ask
           return this.ask(
@@ -399,7 +423,7 @@ class Agents {
           i = { who: 'tool', id: u.toolCallId, title: 'Working', status: 'pending' }
           t.items.push(i)
         }
-        if (u.title) i.title = u.title.replace(/^`([^`]+)`$/, '$1')
+        if (u.title) i.title = plain(u.title)
         if (u.status) i.status = u.status
         if (u.rawInput) i.what = detail(u.rawInput).slice(0, KEEP)
         if (u.kind) i.kind = u.kind

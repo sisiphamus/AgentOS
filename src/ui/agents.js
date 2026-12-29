@@ -308,7 +308,7 @@ function talk() {
     sc = el('div.scroll', { id: 'sc' }, feed)
   W = writer({
     key: a.id,
-    placeholder: 'Message ' + a.title,
+    placeholder: 'Reply',
     busy: a.state !== 'ready',
     stop: () => ask('stop', a.id),
     send: (text, images) => {

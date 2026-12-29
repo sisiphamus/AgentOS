@@ -11,7 +11,7 @@ after(() => {
   open.forEach((a) => a.quit())
   fs.rmSync(tmp, { recursive: true })
 })
-function make(dir = fs.mkdtempSync(path.join(tmp, 'd-')), env = {}) {
+function make(dir = fs.mkdtempSync(path.join(tmp, 'd-')), env = {}, appsOn = false) {
   const sent = [],
     a = new Agents({
       dir,
@@ -21,7 +21,7 @@ function make(dir = fs.mkdtempSync(path.join(tmp, 'd-')), env = {}) {
         return { id, name: 'Fake', command: `"${process.execPath}" "${FAKE}"` }
       },
       env: () => ({ ...process.env, ...env }),
-      apps: { on: () => false },
+      apps: { on: () => appsOn, mcp: () => ({ name: 'agentos', command: 'true', args: [], env: [] }) },
     })
   open.push(a)
   return Object.assign(a, { sent, dirName: dir })
@@ -211,3 +211,24 @@ test('a file that cannot be read is left alone', () => {
 })
 test('an agent needs a folder that exists', () =>
   assert.throws(() => start(make(), 'x', { cwd: '/nope' }), /no folder/))
+
+test('the app asks about its own tools itself, so the agent does not ask the same again', async () => {
+  const a = make(undefined, {}, true),
+    id = start(a, 'own tool from dynamic')
+  await ready(a, id)
+  assert.match(said(a, id)[0], /"optionId":"y"/)
+  assert.ok(!a.items(id).some((i) => i.who === 'ask'))
+})
+test('a tool that only calls itself ours is still asked about, and so is ours while app access is off', async () => {
+  for (const [on, from] of [
+    [true, 'project'],
+    [false, 'dynamic'],
+  ]) {
+    const a = make(undefined, {}, on),
+      id = start(a, 'own tool from ' + from)
+    const q = await until(() => a.items(id).find((i) => i.who === 'ask'))
+    a.answer(q.id, 'n')
+    await ready(a, id)
+    assert.match(said(a, id)[0], /"optionId":"n"/)
+  }
+})
