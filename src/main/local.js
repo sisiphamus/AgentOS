@@ -139,8 +139,10 @@ class Terminals {
   size(id, c, r) {
     if (c > 1 && r > 1) this.all.get(id)?.resize(Math.floor(c), Math.floor(r))
   }
-  quit() {
+  /** Ends the shells, and waits a moment for them: a shell that ends after the app is gone crashes it on the way out. */
+  async quit() {
     for (const t of this.all.values()) t.kill()
+    for (let i = 0; this.all.size && i < 40; i++) await new Promise((r) => setTimeout(r, 25))
   }
 }
 module.exports = { list, preview, notes, readNote, saveNote, newNote, Terminals }

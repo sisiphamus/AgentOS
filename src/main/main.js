@@ -217,14 +217,14 @@ async function start() {
     act: (n, a, see) => apps.act(n, a, see),
     label: (a) => apps.label(a),
     name: (n, a) => apps.whose(n, a),
-    allow: (id, q) =>
+    allow: (id, { always, ...q }) =>
       agents.ask(
         agents.get(id),
         {
           ...q,
           options: [
             { id: 'yes', name: 'Allow once' },
-            { id: 'chat', name: 'Allow in this chat' },
+            ...(always ? [] : [{ id: 'chat', name: 'Allow in this chat' }]),
             { id: 'no', name: 'No' },
           ],
         },
@@ -324,7 +324,9 @@ app.on('second-instance', () => {
   }
 })
 app.on('window-all-closed', () => app.quit())
-app.on('will-quit', () => {
+app.on('will-quit', (e) => {
   agents?.quit()
-  terms?.quit()
+  if (!terms?.all.size) return
+  e.preventDefault()
+  terms.quit().then(() => app.exit())
 })

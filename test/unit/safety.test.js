@@ -253,3 +253,27 @@ test(
     assert.ok(Date.now() - t < 9000)
   },
 )
+
+test('sending, deleting and buying are asked about every time, also after yes for the whole chat', async () => {
+  let label = 'Next page'
+  const asked = [],
+    b = new Bridge({
+      on: () => true,
+      label: async () => label,
+      name: () => ({ host: 'one.test', name: 'one.test' }),
+      allow: async (_t, q) => (asked.push(q.always), q.always ? 'yes' : 'chat'),
+      act: async () => 'ok',
+    })
+  const click = () => b.call('t', 'click', { number: 1 })
+  const type = (enter) => b.call('t', 'type_text', { number: 1, text: 'x', enter })
+  await click()
+  await click()
+  assert.deepEqual(asked, [false]) // yes for the chat covers the ordinary ones
+  for (label of ['Send', 'Delete forever', 'Place order']) await click()
+  label = 'Message Ada'
+  await type(false)
+  await type(true)
+  label = 'Search mail'
+  await type(true)
+  assert.deepEqual(asked, [false, true, true, true, true])
+})

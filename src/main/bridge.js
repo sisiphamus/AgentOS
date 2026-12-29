@@ -43,6 +43,15 @@ const TOOLS = [
   ),
 ]
 
+/**
+ * Things that are hard to take back are asked about every time, also after "Allow in this chat". This goes by the words
+ * on the button, in English, so it is a help and not a wall. Enter sends in most chat apps, so it counts too, except in
+ * a search box.
+ */
+const FINAL =
+  /\b(send|submit|post|publish|reply|tweet|share|delete|remove|discard|trash|erase|buy|pay|purchase|order|checkout|confirm|transfer|book|unsubscribe|sign out|log out)\b/i
+const isFinal = (name, a, what) => (name === 'click' ? FINAL.test(what) : !!a.enter && !/search/i.test(what))
+
 class Bridge {
   /** act(name, args, see) does it; see(host) must pass before it hands over what a site shows. label(args) is what a number stands for. allow(thread, question) asks the user. on() is the switch in Settings. */
   constructor({ act, allow, on, name, label }) {
@@ -113,10 +122,10 @@ class Bridge {
     const acts = name === 'click' || name === 'type_text',
       where = this.name(name, a),
       once = new Set()
-    const ask = async (host, title, detail) => {
+    const ask = async (host, title, detail, always) => {
       const k = `${thread} ${host} ${acts ? 'act' : 'see'}`
-      if (this.said.get(k) || once.has(host)) return
-      const o = await this.allow(thread, { title, detail })
+      if (!always && (this.said.get(k) || once.has(host))) return
+      const o = await this.allow(thread, { title, detail, always })
       if (o === 'chat') this.said.set(k, true)
       else if (o !== 'yes') throw new Error('The user said no to this.')
       if (signal?.aborted) throw new Error('The agent stopped waiting for the answer.')
@@ -130,6 +139,7 @@ class Bridge {
         name === 'click'
           ? `Click: ${what}`
           : `Type in ${what}: ${a.text}${a.enter ? '\nThen press Enter' : ''}`,
+        isFinal(name, a, what),
       )
       if (this.name(name, a).host !== where.host)
         throw new Error('The page changed while the user was deciding. Read it again.')

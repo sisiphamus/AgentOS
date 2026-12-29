@@ -4,7 +4,7 @@
 
 <p align="center"><img src="docs/demo.webp" alt="A request is typed to Claude. It asks before it opens arxiv.org, asks again before it clicks and types there, searches, reads the paper, and saves a summary that opens in Notes" width="100%"></p>
 
-<p align="center"><sub>A real run with Claude, filmed on Linux. The waiting is cut.</sub></p>
+<p align="center"><sub>A real run with Claude, filmed on Linux. Waiting is cut and typing sped up.</sub></p>
 
 Stop switching windows. Your agents are on the left, and your browser, mail, calendar, music, notes, files and terminal open on the right, all inside one window. If you let them, your agents can read, click and type in the web apps for you.
 
@@ -16,7 +16,7 @@ You need [Node 22.12 or newer](https://nodejs.org) and git.
 npx github:sisiphamus/AgentOS
 ```
 
-The first start downloads Electron. There is no sign up, no server of ours and no tracking. To change the code, clone it, then `npm install` and `npm start`.
+The first start downloads Electron, and the first Claude or ChatGPT agent downloads the small adapter that connects it. There is no sign up, no server of ours and no tracking. To change the code, clone it, then `npm install` and `npm start`.
 
 ## Bring any AI account
 
@@ -40,7 +40,7 @@ Several agents can work at once, on the same account or on different ones.
 
 ## Let the agents use them
 
-Agents can't use the web apps until you turn that on in Settings. Once it is on, an agent asks before it reads a site, and asks again before it clicks or types there. If a page leads to another site, it asks about that one too. AgentOS stops it from typing into password fields.
+Agents can't use the web apps until you turn that on in Settings. Once it is on, an agent asks before it reads a site, and asks again before it clicks or types there. You can say yes for the whole chat, but buttons that say things like Send, Delete or Buy, and pressing Enter outside a search box, are asked about every time. It knows those buttons by their English words, so it can miss one. If a page leads to another site, it asks about that one too. AgentOS stops it from typing into password fields.
 
 None of this covers the files and commands on your computer, which each agent's own permissions control. An agent runs as you. If you let it run any command without asking, it can reach whatever you can, including the files where AgentOS keeps you signed in.
 

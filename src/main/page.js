@@ -9,11 +9,11 @@ function nameOf(e) {
   const words =
     e.getAttribute('aria-label') ||
     e.labels?.[0]?.innerText ||
-    (e.type === 'password' ? 'password' : e.innerText || (isButton && e.value)) ||
+    (e.type === 'password' ? '' : e.innerText || (isButton && e.value)) ||
     e.placeholder ||
     e.title ||
     e.querySelector('img[alt]')?.alt ||
-    e.tagName.toLowerCase()
+    (e.type === 'password' ? 'password' : e.tagName.toLowerCase())
   return words.trim().replace(/\s+/g, ' ').slice(0, 90)
 }
 
