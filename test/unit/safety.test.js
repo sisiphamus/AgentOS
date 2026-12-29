@@ -10,7 +10,7 @@ const { TOOLS, address } = require('../../src/main/accounts')
 const { inside, recent, mend, run } = require('../../src/main/api')
 const { Acp } = require('../../src/main/acp')
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'agentos-safe-'))
-after(() => fs.rmSync(tmp, { recursive: true }))
+after(() => fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }))
 
 function bridge({ say = 'yes', leadsTo } = {}) {
   const asked = [],

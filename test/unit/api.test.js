@@ -15,7 +15,7 @@ before(async () => {
 })
 after(() => {
   api.close()
-  fs.rmSync(out, { recursive: true })
+  fs.rmSync(out, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 })
 })
 function make({ yes = true, key = 'good', extra } = {}) {
   const seen = [],
@@ -49,8 +49,9 @@ test('letters cut in half by the network arrive whole', async () => {
 })
 test('a command is asked about, run, and its output goes back', async () => {
   const a = make()
-  await a.prompt(tool('run_command', { command: 'echo $((40+2)); exit 3' }))
-  assert.equal(a.asked[0].title, 'echo $((40+2)); exit 3')
+  const command = 'node -e "console.log(40+2); process.exit(3)"' // the same words work in every system's shell
+  await a.prompt(tool('run_command', { command }))
+  assert.equal(a.asked[0].title, command)
   assert.match(a.text(), /42\s+\[exit code 3\]/)
 })
 test('no means it does not run', async () => {

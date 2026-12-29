@@ -9,7 +9,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'agentos-'))
 const open = []
 after(() => {
   open.forEach((a) => a.quit())
-  fs.rmSync(tmp, { recursive: true })
+  fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 })
 })
 function make(dir = fs.mkdtempSync(path.join(tmp, 'd-')), env = {}, appsOn = false) {
   const sent = [],
