@@ -150,11 +150,14 @@ test(
   'a command that leaves something running does not hold the talk up',
   { skip: process.platform === 'win32' },
   async () => {
+    // a program in a group of its own, out of reach of the stop (a Mac has no setsid command)
+    const code = 'require("child_process").spawn("sleep", ["5"], { detached: true, stdio: "inherit" })'
+    const alone = `"${process.execPath}" -e '${code}'`
     const t = Date.now()
     assert.match(await run('echo hi; sleep 5 &', tmp, new AbortController().signal), /hi/)
     const stop = new AbortController()
     setTimeout(() => stop.abort(), 200)
-    assert.match(await run('setsid sleep 5', tmp, stop.signal), /stopped/)
+    assert.match(await run(alone, tmp, stop.signal), /stopped/)
     assert.ok(Date.now() - t < 3500)
   },
 )
