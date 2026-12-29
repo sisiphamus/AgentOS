@@ -261,7 +261,7 @@ function addAccount(again) {
         S.settings = r.settings
         await save({ account: r.id })
         toast(`${accountName(r.id)} is ready`)
-        again()
+        if (f.isConnected) again() // unless you have gone on to something else
       } catch (x) {
         wrong = x.message
         paint()

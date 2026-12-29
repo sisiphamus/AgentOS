@@ -149,7 +149,8 @@ step('settings: an API key, its models picked from a list, a wrong key told', as
   await page.selectOption('.form select >> nth=1', { index: 1 })
   await page.click('text="Add account"')
   await until(
-    async () => /Local/.test(await txt('.set')) || /keychain/.test(await txt('.form .err').catch(() => '')),
+    async () =>
+      /Local is ready/.test(await txt('#toasts')) || /keychain/.test(await txt('.form .err').catch(() => '')),
     'the account or the keychain message',
   )
 })
@@ -295,12 +296,15 @@ step('the terminal is a real shell', async () => {
   await top('Terminal')
   await page.waitForSelector('.xterm-screen')
   await new Promise((r) => setTimeout(r, 900))
-  await page.keyboard.type('echo $((6*7))-$TERM > ' + path.join(data, 'out'))
+  const win = process.platform === 'win32' // PowerShell there
+  if (win) await new Promise((r) => setTimeout(r, 4000)) // it is slow to start
+  const say = win ? 'Set-Content -Encoding ascii -Path ' : 'echo $((6*7))-$TERM > '
+  await page.keyboard.type(say + path.join(data, 'out') + (win ? ' -Value "$(6*7)-$env:TERM"' : ''))
   await page.keyboard.press('Enter')
   await until(
     () =>
       fs.existsSync(path.join(data, 'out')) &&
-      fs.readFileSync(path.join(data, 'out'), 'utf8') === '42-xterm-256color\n',
+      fs.readFileSync(path.join(data, 'out'), 'utf8').trim() === '42-xterm-256color',
   )
   await shot('terminal')
 })
