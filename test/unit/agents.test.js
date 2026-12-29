@@ -3,13 +3,14 @@ const assert = require('node:assert')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
+const clean = require('../clean')
 const { Agents } = require('../../src/main/agents')
 const FAKE = path.join(__dirname, '../fake-acp.js')
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'agentos-'))
 const open = []
-after(() => {
+after(async () => {
   open.forEach((a) => a.quit())
-  fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 })
+  await clean(tmp)
 })
 function make(dir = fs.mkdtempSync(path.join(tmp, 'd-')), env = {}, appsOn = false) {
   const sent = [],

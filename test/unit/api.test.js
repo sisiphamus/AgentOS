@@ -3,6 +3,7 @@ const assert = require('node:assert')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
+const clean = require('../clean')
 const { ApiAgent, inside, models, readStream } = require('../../src/main/api')
 const { words } = require('../../src/main/accounts')
 const fakeApi = require('../fake-api')
@@ -13,9 +14,9 @@ before(async () => {
   cwd = path.join(out, 'work')
   fs.mkdirSync(cwd)
 })
-after(() => {
+after(async () => {
   api.close()
-  fs.rmSync(out, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 })
+  await clean(out)
 })
 function make({ yes = true, key = 'good', extra } = {}) {
   const seen = [],

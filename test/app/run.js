@@ -393,7 +393,7 @@ let here
   global.api?.close()
   site.close()
   site.closeAllConnections()
-  fs.rmSync(data, { recursive: true, force: true })
+  await require('../clean')(data)
   console.log(bad ? `${bad} failed` : 'all passed')
   process.exit(bad ? 1 : process.exitCode || 0)
 })().catch((e) => {

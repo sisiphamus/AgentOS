@@ -4,13 +4,14 @@ const assert = require('node:assert')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
+const clean = require('../clean')
 const { Bridge } = require('../../src/main/bridge')
 const { Agents, textOf } = require('../../src/main/agents')
 const { TOOLS, address } = require('../../src/main/accounts')
 const { inside, recent, mend, run } = require('../../src/main/api')
 const { Acp } = require('../../src/main/acp')
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'agentos-safe-'))
-after(() => fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }))
+after(() => clean(tmp))
 
 function bridge({ say = 'yes', leadsTo } = {}) {
   const asked = [],
